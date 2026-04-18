@@ -2,8 +2,6 @@ import bodyParser from "body-parser";
 import cors from "cors";
 import express from "express";
 import fs from "fs";
-import swaggerUi from "swagger-ui-express";
-import swaggerDocument from "../swagger.json" with { type: "json" };
 import { AccessError, InputError } from "./error.js";
 import {
   getEmailFromAuthorization,
@@ -105,7 +103,32 @@ app.put(
 
 app.get("/", (req, res) => res.redirect("/docs"));
 
-app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+app.get("/docs", (req, res) => {
+  const swaggerDocument = { /* paste your swagger.json content here */ };
+  
+  res.send(`<!DOCTYPE html>
+<html>
+<head>
+  <title>Presto API Docs</title>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" type="text/css" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-standalone-preset.js"></script>
+  <script>
+    SwaggerUIBundle({
+      spec: ${JSON.stringify(swaggerDocument)},
+      dom_id: '#swagger-ui',
+      presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+      layout: "StandaloneLayout"
+    });
+  </script>
+</body>
+</html>`);
+});
 
 const port = USE_VERCEL_KV
   ? PROD_BACKEND_PORT
